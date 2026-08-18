@@ -123,7 +123,8 @@ public class SecurityConfig {
 
                                 .requestMatchers(
                                         HttpMethod.GET,
-                                        "/student/inactive-count"
+                                        "/student/inactive-count",
+                                        "/api/activity_logs/**"
                                 )
                                 .hasRole("ADMIN")
 

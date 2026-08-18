@@ -3,6 +3,7 @@ package com.example.main.controllers;
 import java.util.List;
 
 import com.example.main.dto.*;
+import com.example.main.services.ActivityLogService;
 import com.example.main.services.FileStorageService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,12 +30,23 @@ public class MyController {
     @Autowired
     private FileStorageService fileStorageService;
 
+    @Autowired
+    private ActivityLogService activityLogService;
+
     @PostMapping
     public ResponseEntity<ApiResponse> addStudent(
-            @Valid @RequestBody StudentRequestDTO request
+            @Valid @RequestBody StudentRequestDTO request,
+            Authentication authentication
     ) {
-
+        String email = authentication.getName();
         Student stu = service.addStudent(request);
+
+        activityLogService.log(
+                "CREATED",
+                email,
+                "Student created successfully",
+                null
+        );
 
         ApiResponse apiResponse = new ApiResponse(
                 true,
@@ -76,9 +88,18 @@ public class MyController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ApiResponse> UpdateStudent(@PathVariable int id,@Valid @RequestBody Student stu){
+    public ResponseEntity<ApiResponse> UpdateStudent(@PathVariable int id,@Valid @RequestBody Student stu,Authentication authentication){
         Student stuData = service.updateStudent(id, stu);
         if(stuData!=null) {
+
+            activityLogService.log(
+                    "UPDATE",
+                    authentication.getName(),
+                    "Student Updated Successfully. ID: "+id,
+                    null
+
+            );
+
             ApiResponse response = new ApiResponse(
                     true,
                     "Student Updated Successfully",
@@ -91,8 +112,16 @@ public class MyController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<ApiResponse> deleteStudent(@PathVariable int id) {
+    public ResponseEntity<ApiResponse> deleteStudent(@PathVariable int id,Authentication authentication) {
         service.deleteStudent(id);
+
+        activityLogService.log(
+                "DELETE",
+                authentication.getName(),
+                "Student Deleted successfully. ID: "+id,
+                null
+        );
+
         ApiResponse response = new ApiResponse(
                 true,
                 "Student Deleted Successfully",
@@ -203,6 +232,14 @@ public class MyController {
 
         String email = authentication.getName();
         String message = service.changePassword(email,request);
+
+        activityLogService.log(
+                "PASSWORD_CHANGE",
+                email,
+                "Password change Successfully",
+                null
+        );
+
         ApiResponse response = new ApiResponse(
                 true,
                 message,

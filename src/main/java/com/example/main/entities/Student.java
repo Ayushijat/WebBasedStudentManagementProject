@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table
-public class Student {
+public class Student extends BaseEntity{
 
     @Id
     @Column(nullable = false)
@@ -63,8 +63,6 @@ public class Student {
     @Column
     private String status = "Active";
 
-    @Column
-    private LocalDateTime createdDate;
 
     @Column(length = 6)
     private String otp;
@@ -110,10 +108,7 @@ public class Student {
         this.profilePhoto = profilePhoto;
     }
 
-    @PrePersist
-    public void onCreate() {
-        createdDate = LocalDateTime.now();
-    }
+
 
     public void setId(Integer id) {
         this.id = id;
@@ -126,13 +121,7 @@ public class Student {
     public void setRole(Role role) {
         this.role = role;
     }
-    public LocalDateTime getCreatedDate() {
-        return createdDate;
-    }
-
-    public void setCreatedDate(LocalDateTime createdDate) {
-        this.createdDate = createdDate;
-    }
+    
 
 
     public String getEmail() {

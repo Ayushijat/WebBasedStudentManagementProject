@@ -2,12 +2,14 @@ package com.example.main.controllers;
 
 import com.example.main.dto.*;
 import com.example.main.entities.Student;
+import com.example.main.services.ActivityLogService;
 import com.example.main.services.StudentService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @CrossOrigin(origins = "http://localhost:5173")
@@ -18,9 +20,22 @@ public class AuthController {
     @Autowired
     private StudentService service;
 
+    @Autowired
+    private ActivityLogService activityLogService;
+
     @PostMapping("/signup")
     public ResponseEntity<ApiResponse> signup(@Valid @RequestBody SignUpRequest request){
         String message = service.signup(request);
+
+        activityLogService.log(
+                "REGISTRATION",
+                request.getEmail(),
+                "New User Registered",
+                null
+        );
+
+
+
         ApiResponse response = new ApiResponse(
                 true,
                 message,
@@ -32,6 +47,14 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<ApiResponse> login(@RequestBody LoginRequest request){
         AuthResponse authResponse = service.login(request);
+
+        activityLogService.log(
+                "LOGIN",
+                request.getEmail(),
+                "User Logged in Successfully",
+                null
+        );
+
         ApiResponse response = new ApiResponse(
                 true,
                 "Login Successfully",
@@ -41,8 +64,17 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<ApiResponse> logout(){
+    public ResponseEntity<ApiResponse> logout(Authentication authentication){
+        String email = authentication.getName();
         String message = service.logout();
+
+        activityLogService.log(
+                "LOGOUT",
+                email,
+                "User Logged Out",
+                null
+        );
+
         ApiResponse response = new ApiResponse(
                 true,
                 message,
